@@ -99,4 +99,12 @@ describe('calcularPainel', () => {
     expect(r.a_pagar.total_em_aberto).toBe(500);
     expect(r.a_pagar.quantidade_em_aberto).toBe(1);
   });
+    it('mostra a quantidade de itens atrasados de cada lado', () => {
+    const parcelas = [parcela({ vencimento: '2026-11-10' }), parcela({ vencimento: '2026-11-15' })];
+    const despesas = [despesa({ valor: '300.00', data: '2026-11-05' }), despesa({ data: '2026-12-01' })];
+    const r = calcularPainel(parcelas, despesas, hoje);
+
+    expect(r.a_receber.atrasadas).toEqual({ quantidade: 2, total: 2000 });
+    expect(r.a_pagar.atrasadas).toEqual({ quantidade: 1, total: 300 });
+  });
 });
