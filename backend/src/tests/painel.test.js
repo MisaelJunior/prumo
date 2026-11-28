@@ -46,4 +46,10 @@ describe('resumirParcelas', () => {
 
     expect(resumirParcelas(lista, hoje).atrasadas).toEqual({ quantidade: 2, total: 700 });
   });
+    it('a que vence hoje não conta como atrasada', () => {
+    const r = resumirParcelas([parcela({ vencimento: hoje })], hoje);
+
+    expect(r.atrasadas).toEqual({ quantidade: 0, total: 0 });
+    expect(r.quantidade_em_aberto).toBe(1);
+  });
 });
