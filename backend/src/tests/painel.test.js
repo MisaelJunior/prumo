@@ -31,4 +31,10 @@ describe('resumirParcelas', () => {
     expect(r.total_em_aberto).toBe(600);
     expect(r.quantidade_em_aberto).toBe(1);
   });
+    it('parcela totalmente paga não entra no total', () => {
+    const r = resumirParcelas([parcela({ valor_pago: '1000.00' })], hoje);
+
+    expect(r.total_em_aberto).toBe(0);
+    expect(r.quantidade_em_aberto).toBe(0);
+  });
 });
