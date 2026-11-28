@@ -52,4 +52,9 @@ describe('resumirParcelas', () => {
     expect(r.atrasadas).toEqual({ quantidade: 0, total: 0 });
     expect(r.quantidade_em_aberto).toBe(1);
   });
+    it('parcela paga e vencida não conta como atrasada', () => {
+    const r = resumirParcelas([parcela({ valor_pago: '1000.00', vencimento: '2026-11-01' })], hoje);
+
+    expect(r.atrasadas).toEqual({ quantidade: 0, total: 0 });
+  });
 });
