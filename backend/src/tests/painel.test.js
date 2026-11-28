@@ -87,4 +87,9 @@ describe('calcularPainel', () => {
     expect(r.a_pagar.total_em_aberto).toBe(1200);
     expect(r.saldo_previsto).toBe(1800);
   });
+    it('saldo previsto fica negativo quando há mais a pagar do que a receber', () => {
+    const r = calcularPainel([parcela({ valor: '500.00' })], [despesa({ valor: '800.00' })], hoje);
+
+    expect(r.saldo_previsto).toBe(-300);
+  });
 });
