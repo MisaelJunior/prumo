@@ -120,4 +120,9 @@ describe('calcularPainel', () => {
     expect(depois.a_pagar.total_em_aberto).toBe(0);
     expect(depois.saldo_previsto).toBe(700);
   });
+    it('saldo previsto soma centavos sem erro de arredondamento', () => {
+    const r = calcularPainel([parcela({ valor: '0.30' })], [despesa({ valor: '0.10' })], hoje);
+
+    expect(r.saldo_previsto).toBe(0.2);
+  });
 });
