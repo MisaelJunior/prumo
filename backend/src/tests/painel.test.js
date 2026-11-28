@@ -107,4 +107,17 @@ describe('calcularPainel', () => {
     expect(r.a_receber.atrasadas).toEqual({ quantidade: 2, total: 2000 });
     expect(r.a_pagar.atrasadas).toEqual({ quantidade: 1, total: 300 });
   });
+    it('atualiza depois de uma baixa de parcela e de uma baixa de despesa', () => {
+    const antes = calcularPainel([parcela({ valor: '1000.00' })], [despesa({ valor: '400.00' })], hoje);
+    const depois = calcularPainel(
+      [parcela({ valor: '1000.00', valor_pago: '300.00' })],
+      [despesa({ valor: '400.00', paga: true })],
+      hoje
+    );
+
+    expect(antes.saldo_previsto).toBe(600);
+    expect(depois.a_receber.total_em_aberto).toBe(700);
+    expect(depois.a_pagar.total_em_aberto).toBe(0);
+    expect(depois.saldo_previsto).toBe(700);
+  });
 });
