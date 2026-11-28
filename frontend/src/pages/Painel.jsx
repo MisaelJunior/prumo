@@ -3,6 +3,19 @@ import { api } from "../api.js";
 import { moeda } from "../format.js";
 
 // US09: painel com total a receber, total a pagar e saldo previsto
+const plural = (n, singular, varios) => `${n} ${n === 1 ? singular : varios}`;
+
+function Atrasados({ resumo, singular, varios }) {
+  const { quantidade, total } = resumo.atrasadas;
+  if (quantidade === 0) return <span>{plural(0, singular, varios)}</span>;
+
+  return (
+    <span style={{ color: "var(--erro)" }}>
+      {plural(quantidade, singular, varios)} · {moeda(total)}
+    </span>
+  );
+}
+
 export default function Painel() {
   const [painel, setPainel] = useState(null);
   const [erro, setErro] = useState("");
@@ -30,13 +43,19 @@ export default function Painel() {
           <div className="cartao-numero">
             <small>Total a receber</small>
             <strong>{moeda(painel.a_receber.total_em_aberto)}</strong>
-            <span>{painel.a_receber.quantidade_em_aberto} parcelas em aberto</span>
+            <span>
+              {plural(painel.a_receber.quantidade_em_aberto, "parcela em aberto", "parcelas em aberto")}
+            </span>
+            <Atrasados resumo={painel.a_receber} singular="parcela atrasada" varios="parcelas atrasadas" />
           </div>
 
           <div className="cartao-numero">
             <small>Total a pagar</small>
             <strong>{moeda(painel.a_pagar.total_em_aberto)}</strong>
-            <span>{painel.a_pagar.quantidade_em_aberto} despesas em aberto</span>
+            <span>
+              {plural(painel.a_pagar.quantidade_em_aberto, "despesa em aberto", "despesas em aberto")}
+            </span>
+            <Atrasados resumo={painel.a_pagar} singular="despesa atrasada" varios="despesas atrasadas" />
           </div>
 
           <div className="cartao-numero">
