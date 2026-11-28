@@ -37,4 +37,13 @@ describe('resumirParcelas', () => {
     expect(r.total_em_aberto).toBe(0);
     expect(r.quantidade_em_aberto).toBe(0);
   });
+    it('conta as atrasadas: venceu antes de hoje e ainda tem saldo', () => {
+    const lista = [
+      parcela({ valor: '800.00', valor_pago: '300.00', vencimento: '2026-11-20' }),
+      parcela({ valor: '200.00', vencimento: '2026-11-01' }),
+      parcela({ valor: '1000.00', vencimento: '2026-12-10' }),
+    ];
+
+    expect(resumirParcelas(lista, hoje).atrasadas).toEqual({ quantidade: 2, total: 700 });
+  });
 });
