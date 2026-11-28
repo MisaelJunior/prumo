@@ -22,6 +22,6 @@ export function calcularPainel(parcelas, despesas, hoje) {
   return {
     a_receber,
     a_pagar,
-    saldo_previsto: a_receber.total_em_aberto - a_pagar.total_em_aberto,
+    saldo_previsto: (centavos(a_receber.total_em_aberto) - centavos(a_pagar.total_em_aberto)) / 100,
   };
 }
