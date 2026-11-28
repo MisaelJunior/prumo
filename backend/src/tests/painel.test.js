@@ -92,4 +92,11 @@ describe('calcularPainel', () => {
 
     expect(r.saldo_previsto).toBe(-300);
   });
+    it('despesas pagas não entram no total a pagar', () => {
+    const lista = [despesa({ valor: '500.00' }), despesa({ valor: '900.00', paga: true })];
+    const r = calcularPainel([], lista, hoje);
+
+    expect(r.a_pagar.total_em_aberto).toBe(500);
+    expect(r.a_pagar.quantidade_em_aberto).toBe(1);
+  });
 });
