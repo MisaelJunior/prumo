@@ -1,0 +1,34 @@
+import { describe, it, expect } from 'vitest';
+import { resumirParcelas } from '../painel.js';
+
+const hoje = '2026-11-24';
+
+const parcela = (extra) => ({
+  valor: '1000.00',
+  valor_pago: '0.00',
+  vencimento: '2026-12-10',
+  ...extra,
+});
+
+const despesa = (extra) => ({
+  valor: '500.00',
+  paga: false,
+  data: '2026-12-10',
+  ...extra,
+});
+
+describe('resumirParcelas', () => {
+  it('total a receber é a soma das parcelas em aberto', () => {
+    const lista = [parcela({ valor: '1000.00' }), parcela({ valor: '250.50' })];
+    const r = resumirParcelas(lista, hoje);
+
+    expect(r.total_em_aberto).toBe(1250.5);
+    expect(r.quantidade_em_aberto).toBe(2);
+  });
+    it('baixa parcial reduz o saldo em aberto da parcela', () => {
+    const r = resumirParcelas([parcela({ valor: '1000.00', valor_pago: '400.00' })], hoje);
+
+    expect(r.total_em_aberto).toBe(600);
+    expect(r.quantidade_em_aberto).toBe(1);
+  });
+});
