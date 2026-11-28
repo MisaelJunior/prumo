@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { resumirParcelas, calcularPainel } from '../painel.js';
 import { resumirParcelas } from '../painel.js';
 
 const hoje = '2026-11-24';
@@ -69,4 +69,14 @@ describe('resumirParcelas', () => {
 
     expect(resumirParcelas(lista, hoje).total_em_aberto).toBe(0.3);
   });
+
+describe('calcularPainel', () => {
+  it('saldo previsto é o total a receber menos o total a pagar', () => {
+    const r = calcularPainel([parcela({ valor: '3000.00' })], [despesa({ valor: '1200.00' })], hoje);
+
+    expect(r.a_receber.total_em_aberto).toBe(3000);
+    expect(r.a_pagar.total_em_aberto).toBe(1200);
+    expect(r.saldo_previsto).toBe(1800);
+  });
+});
 });
