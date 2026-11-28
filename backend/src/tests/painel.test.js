@@ -64,4 +64,9 @@ describe('resumirParcelas', () => {
       atrasadas: { quantidade: 0, total: 0 },
     });
   });
+    it('soma centavos sem erro de arredondamento', () => {
+    const lista = [parcela({ valor: '0.10' }), parcela({ valor: '0.20' })];
+
+    expect(resumirParcelas(lista, hoje).total_em_aberto).toBe(0.3);
+  });
 });
