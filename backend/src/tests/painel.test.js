@@ -125,4 +125,11 @@ describe('calcularPainel', () => {
 
     expect(r.saldo_previsto).toBe(0.2);
   });
+    it('sem nada lançado, tudo zerado', () => {
+    expect(calcularPainel([], [], hoje)).toEqual({
+      a_receber: { total_em_aberto: 0, quantidade_em_aberto: 0, atrasadas: { quantidade: 0, total: 0 } },
+      a_pagar: { total_em_aberto: 0, quantidade_em_aberto: 0, atrasadas: { quantidade: 0, total: 0 } },
+      saldo_previsto: 0,
+    });
+  });
 });
