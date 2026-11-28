@@ -57,4 +57,11 @@ describe('resumirParcelas', () => {
 
     expect(r.atrasadas).toEqual({ quantidade: 0, total: 0 });
   });
+    it('sem parcelas, tudo zerado', () => {
+    expect(resumirParcelas([], hoje)).toEqual({
+      total_em_aberto: 0,
+      quantidade_em_aberto: 0,
+      atrasadas: { quantidade: 0, total: 0 },
+    });
+  });
 });
