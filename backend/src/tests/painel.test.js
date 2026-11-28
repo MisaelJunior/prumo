@@ -1,5 +1,6 @@
+
+import { describe, it, expect } from 'vitest';
 import { resumirParcelas, calcularPainel } from '../painel.js';
-import { resumirParcelas } from '../painel.js';
 
 const hoje = '2026-11-24';
 
@@ -25,19 +26,22 @@ describe('resumirParcelas', () => {
     expect(r.total_em_aberto).toBe(1250.5);
     expect(r.quantidade_em_aberto).toBe(2);
   });
-    it('baixa parcial reduz o saldo em aberto da parcela', () => {
+
+  it('baixa parcial reduz o saldo em aberto da parcela', () => {
     const r = resumirParcelas([parcela({ valor: '1000.00', valor_pago: '400.00' })], hoje);
 
     expect(r.total_em_aberto).toBe(600);
     expect(r.quantidade_em_aberto).toBe(1);
   });
-    it('parcela totalmente paga não entra no total', () => {
+
+  it('parcela totalmente paga não entra no total', () => {
     const r = resumirParcelas([parcela({ valor_pago: '1000.00' })], hoje);
 
     expect(r.total_em_aberto).toBe(0);
     expect(r.quantidade_em_aberto).toBe(0);
   });
-    it('conta as atrasadas: venceu antes de hoje e ainda tem saldo', () => {
+
+  it('conta as atrasadas: venceu antes de hoje e ainda tem saldo', () => {
     const lista = [
       parcela({ valor: '800.00', valor_pago: '300.00', vencimento: '2026-11-20' }),
       parcela({ valor: '200.00', vencimento: '2026-11-01' }),
@@ -46,29 +50,34 @@ describe('resumirParcelas', () => {
 
     expect(resumirParcelas(lista, hoje).atrasadas).toEqual({ quantidade: 2, total: 700 });
   });
-    it('a que vence hoje não conta como atrasada', () => {
+
+  it('a que vence hoje não conta como atrasada', () => {
     const r = resumirParcelas([parcela({ vencimento: hoje })], hoje);
 
     expect(r.atrasadas).toEqual({ quantidade: 0, total: 0 });
     expect(r.quantidade_em_aberto).toBe(1);
   });
-    it('parcela paga e vencida não conta como atrasada', () => {
+
+  it('parcela paga e vencida não conta como atrasada', () => {
     const r = resumirParcelas([parcela({ valor_pago: '1000.00', vencimento: '2026-11-01' })], hoje);
 
     expect(r.atrasadas).toEqual({ quantidade: 0, total: 0 });
   });
-    it('sem parcelas, tudo zerado', () => {
+
+  it('sem parcelas, tudo zerado', () => {
     expect(resumirParcelas([], hoje)).toEqual({
       total_em_aberto: 0,
       quantidade_em_aberto: 0,
       atrasadas: { quantidade: 0, total: 0 },
     });
   });
-    it('soma centavos sem erro de arredondamento', () => {
+
+  it('soma centavos sem erro de arredondamento', () => {
     const lista = [parcela({ valor: '0.10' }), parcela({ valor: '0.20' })];
 
     expect(resumirParcelas(lista, hoje).total_em_aberto).toBe(0.3);
   });
+});
 
 describe('calcularPainel', () => {
   it('saldo previsto é o total a receber menos o total a pagar', () => {
@@ -78,5 +87,4 @@ describe('calcularPainel', () => {
     expect(r.a_pagar.total_em_aberto).toBe(1200);
     expect(r.saldo_previsto).toBe(1800);
   });
-});
 });
