@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
+import { moeda } from '../format.js';
 import { hojeISO } from '../despesas.js';
 import { formatarMesAno, somarMeses } from '../meses.js';
 
@@ -22,6 +23,7 @@ export default function FluxoCaixa() {
 
   // só vale a resposta do mês que está na tela; ao trocar de mês, volta a "Carregando"
   const atual = resultado?.mes === mes ? resultado : null;
+  const dados = atual?.dados;
 
   return (
     <>
@@ -58,6 +60,23 @@ export default function FluxoCaixa() {
 
       {atual?.erro && <p className="erro-texto">{atual.erro}</p>}
       {!atual && <p className="sub">Carregando…</p>}
+
+      {dados && (
+        <>
+          <div className="cards tres">
+            <div className="cartao-numero">
+              <small>Entradas previstas</small>
+              <strong>{moeda(dados.entradas.previsto)}</strong>
+              <span>Realizado: {moeda(dados.entradas.realizado)}</span>
+            </div>
+            <div className="cartao-numero">
+              <small>Saídas previstas</small>
+              <strong>{moeda(dados.saidas.previsto)}</strong>
+              <span>Realizado: {moeda(dados.saidas.realizado)}</span>
+            </div>
+          </div>
+        </>
+      )}
     </>
   );
 }
