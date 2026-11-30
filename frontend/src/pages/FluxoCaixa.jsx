@@ -74,6 +74,11 @@ export default function FluxoCaixa() {
               <strong>{moeda(dados.saidas.previsto)}</strong>
               <span>Realizado: {moeda(dados.saidas.realizado)}</span>
             </div>
+            <div className="cartao-numero">
+              <small>Saldo previsto</small>
+              <strong>{moeda(dados.saldo.previsto)}</strong>
+              <span>Realizado: {moeda(dados.saldo.realizado)}</span>
+            </div>
           </div>
         </>
       )}
