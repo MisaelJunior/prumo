@@ -15,6 +15,17 @@ const parcela = (extra) => ({
     ...extra,
 });
 
+const despesa = (extra) => ({
+    id: 1,
+    descricao: 'Aluguel',
+    valor: '500.00',
+    data: '2026-11-05',
+    paga: false,
+    categoria: null,
+    projeto: null,
+    ...extra,
+});
+
 describe('mesValido', () => {
     it('aceita um mês no formato AAAA-MM', () => {
         expect(mesValido('2026-11')).toBe(true);
@@ -52,5 +63,23 @@ describe('calcularFluxoMensal', () => {
         const r = calcularFluxoMensal('2026-11', parcelas, [], hoje);
 
         expect(r.entradas).toEqual({ previsto: 1500, realizado: 900 });
+    });
+    it('soma as saídas previstas e só conta como realizada a despesa paga', () => {
+        const despesas = [
+            despesa({ id: 1, valor: '800.00', paga: true }),
+            despesa({ id: 2, valor: '200.00', paga: false }),
+        ];
+        const r = calcularFluxoMensal('2026-11', [], despesas, hoje);
+
+        expect(r.saidas).toEqual({ previsto: 1000, realizado: 800 });
+    });
+    it('conta despesas de projeto e despesas fixas juntas', () => {
+        const despesas = [
+            despesa({ id: 1, valor: '300.00', categoria: 'material', projeto: 'Armário de cozinha' }),
+            despesa({ id: 2, valor: '700.00' }),
+        ];
+        const r = calcularFluxoMensal('2026-11', [], despesas, hoje);
+
+        expect(r.saidas.previsto).toBe(1000);
     });
 });
