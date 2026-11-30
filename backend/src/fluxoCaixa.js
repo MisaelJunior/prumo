@@ -13,9 +13,13 @@ export function mesValido(mes) {
   return typeof mes === 'string' && /^(?!0000)\d{4}-(0[1-9]|1[0-2])$/.test(mes);
 }
 
-// parcelas: { valor, valor_pago }
-// despesas: { valor, paga }
-export function calcularFluxoMensal(mes, parcelas, despesas) {
+// parcelas: { valor, valor_pago, vencimento }
+// despesas: { valor, paga, data }
+// as datas chegam como 'AAAA-MM-DD'
+export function calcularFluxoMensal(mes, todasParcelas, todasDespesas) {
+  const doMes = (iso) => iso.startsWith(`${mes}-`);
+  const parcelas = todasParcelas.filter((p) => doMes(p.vencimento));
+  const despesas = todasDespesas.filter((d) => doMes(d.data));
   const somar = (lista, valorDe) => lista.reduce((soma, item) => soma + valorDe(item), 0);
 
   const entradasPrevisto = somar(parcelas, (p) => paraCent(p.valor));
