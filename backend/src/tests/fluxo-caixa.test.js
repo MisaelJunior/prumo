@@ -189,4 +189,52 @@ describe('calcularFluxoMensal', () => {
         expect(r.saidas.previsto).toBe(somar('saida', 'valor'));
         expect(r.saidas.realizado).toBe(somar('saida', 'realizado'));
     });
+    it('lista os lançamentos por data, com a entrada antes da saída no mesmo dia', () => {
+        const parcelas = [
+            parcela({ id: 7, vencimento: '2026-11-20' }),
+            parcela({ id: 8, vencimento: '2026-11-05' }),
+        ];
+        const despesas = [
+            despesa({ id: 3, data: '2026-11-20' }),
+            despesa({ id: 4, data: '2026-11-01' }),
+        ];
+        const r = calcularFluxoMensal('2026-11', parcelas, despesas, hoje);
+
+        expect(r.lancamentos.map((l) => `${l.data} ${l.tipo}${l.id}`)).toEqual([
+            '2026-11-01 saida4',
+            '2026-11-05 entrada8',
+            '2026-11-20 entrada7',
+            '2026-11-20 saida3',
+        ]);
+    });
+    it('cada lançamento traz a situação e o valor realizado', () => {
+        const parcelas = [
+            parcela({ id: 1, vencimento: '2026-11-10', valor: '1000.00', valor_pago: '0.00' }),
+            parcela({ id: 2, vencimento: '2026-11-25', valor: '1000.00', valor_pago: '400.00' }),
+            parcela({ id: 3, vencimento: '2026-11-12', valor: '1000.00', valor_pago: '1000.00' }),
+        ];
+        const despesas = [
+            despesa({ id: 1, data: '2026-11-05', paga: true }),
+            despesa({ id: 2, data: '2026-11-30', paga: false }),
+        ];
+        const r = calcularFluxoMensal('2026-11', parcelas, despesas, hoje);
+        const por = (tipo, id) => r.lancamentos.find((l) => l.tipo === tipo && l.id === id);
+
+        expect(por('entrada', 1)).toMatchObject({ situacao: 'atrasada', valor: 1000, realizado: 0 });
+        expect(por('entrada', 2)).toMatchObject({ situacao: 'parcial', valor: 1000, realizado: 400 });
+        expect(por('entrada', 3)).toMatchObject({ situacao: 'paga', valor: 1000, realizado: 1000 });
+        expect(por('saida', 1)).toMatchObject({ situacao: 'paga', valor: 500, realizado: 500 });
+        expect(por('saida', 2)).toMatchObject({ situacao: 'em aberto', valor: 500, realizado: 0 });
+    });
+    it('a entrada traz projeto e cliente, e a saída fixa vem sem projeto', () => {
+        const r = calcularFluxoMensal('2026-11', [parcela()], [despesa()], hoje);
+        const entrada = r.lancamentos.find((l) => l.tipo === 'entrada');
+        const saida = r.lancamentos.find((l) => l.tipo === 'saida');
+
+        expect(entrada).toMatchObject({ projeto: 'Armário de cozinha', cliente: 'Maria', descricao: 'Parcela 1 de 3' });
+        expect(saida).toMatchObject({ projeto: null, categoria: null, descricao: 'Aluguel' });
+    });
+    it('devolve o mês consultado', () => {
+        expect(calcularFluxoMensal('2026-12', [], [], hoje).mes).toBe('2026-12');
+    });
 });
