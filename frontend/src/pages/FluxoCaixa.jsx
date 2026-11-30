@@ -242,7 +242,7 @@ export default function FluxoCaixa() {
             type="button"
             onClick={() => exportarRelatorio(mes, dados)}
           >
-            Exportar ralatório mensal
+            Exportar relatório mensal
           </button>
         </div>
       </div>
