@@ -1,4 +1,7 @@
-import { describe, it, expect } from 'vitest';
+import request from 'supertest';
+import { describe, it, expect, beforeAll } from 'vitest';
+import app from '../app.js';
+import { gerarToken } from '../auth.js';
 import { mesValido, calcularFluxoMensal } from '../fluxoCaixa.js';
 
 const hoje = '2026-11-18';
@@ -236,5 +239,37 @@ describe('calcularFluxoMensal', () => {
     });
     it('devolve o mês consultado', () => {
         expect(calcularFluxoMensal('2026-12', [], [], hoje).mes).toBe('2026-12');
+    });
+});
+
+describe('GET /api/fluxo-caixa', () => {
+    let token;
+
+    beforeAll(() => {
+        process.env.JWT_SECRET = 'segredo-teste';
+        token = gerarToken({ id: 1, usuario: 'admin' });
+    });
+
+    const consultar = (consulta) =>
+        request(app).get(`/api/fluxo-caixa${consulta}`).set('Authorization', `Bearer ${token}`);
+
+    it('sem token devolve 401', async () => {
+        const r = await request(app).get('/api/fluxo-caixa?mes=2026-11');
+        expect(r.status).toBe(401);
+    });
+    it('recusa quando o mês não é informado', async () => {
+        const r = await consultar('');
+        expect(r.status).toBe(400);
+        expect(r.body.erros).toHaveProperty('mes');
+    });
+    it('recusa mês inválido', async () => {
+        const r = await consultar('?mes=2026-13');
+        expect(r.status).toBe(400);
+        expect(r.body.erros).toHaveProperty('mes');
+    });
+    it('recusa o mês repetido na URL', async () => {
+        const r = await consultar('?mes=2026-11&mes=2026-12');
+        expect(r.status).toBe(400);
+        expect(r.body.erros).toHaveProperty('mes');
     });
 });
