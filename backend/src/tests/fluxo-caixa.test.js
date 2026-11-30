@@ -82,4 +82,38 @@ describe('calcularFluxoMensal', () => {
 
         expect(r.saidas.previsto).toBe(1000);
     });
+    it('o saldo é entradas menos saídas, previsto e realizado', () => {
+        const parcelas = [
+            parcela({ id: 1, valor: '1000.00', valor_pago: '400.00' }),
+            parcela({ id: 2, valor: '500.00', valor_pago: '500.00' }),
+        ];
+        const despesas = [
+            despesa({ id: 1, valor: '800.00', paga: true }),
+            despesa({ id: 2, valor: '200.00', paga: false }),
+        ];
+        const r = calcularFluxoMensal('2026-11', parcelas, despesas, hoje);
+
+        expect(r.saldo).toEqual({ previsto: 500, realizado: 100 });
+    });
+    it('saldo fica negativo quando as saídas passam das entradas', () => {
+        const r = calcularFluxoMensal(
+            '2026-11',
+            [parcela({ valor: '1000.00' })],
+            [despesa({ valor: '1200.00' })],
+            hoje
+        );
+
+        expect(r.saldo.previsto).toBe(-200);
+    });
+    it('não erra a conta com centavos', () => {
+        const r = calcularFluxoMensal(
+            '2026-11',
+            [parcela({ id: 1, valor: '0.10' }), parcela({ id: 2, valor: '0.20' })],
+            [despesa({ valor: '0.10' })],
+            hoje
+        );
+
+        expect(r.entradas.previsto).toBe(0.3);
+        expect(r.saldo.previsto).toBe(0.2);
+    });
 });
