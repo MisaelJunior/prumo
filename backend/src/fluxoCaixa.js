@@ -14,9 +14,18 @@ export function mesValido(mes) {
 }
 
 // parcelas: { valor, valor_pago }
-export function calcularFluxoMensal(mes, parcelas) {
-  const previsto = parcelas.reduce((soma, p) => soma + paraCent(p.valor), 0);
-  const realizado = parcelas.reduce((soma, p) => soma + paraCent(p.valor_pago), 0);
+// despesas: { valor, paga }
+export function calcularFluxoMensal(mes, parcelas, despesas) {
+  const somar = (lista, valorDe) => lista.reduce((soma, item) => soma + valorDe(item), 0);
 
-  return { mes, entradas: { previsto: emReais(previsto), realizado: emReais(realizado) } };
+  const entradasPrevisto = somar(parcelas, (p) => paraCent(p.valor));
+  const entradasRealizado = somar(parcelas, (p) => paraCent(p.valor_pago));
+  const saidasPrevisto = somar(despesas, (d) => paraCent(d.valor));
+  const saidasRealizado = somar(despesas.filter((d) => d.paga), (d) => paraCent(d.valor));
+
+  return {
+    mes,
+    entradas: { previsto: emReais(entradasPrevisto), realizado: emReais(entradasRealizado) },
+    saidas: { previsto: emReais(saidasPrevisto), realizado: emReais(saidasRealizado) },
+  };
 }
