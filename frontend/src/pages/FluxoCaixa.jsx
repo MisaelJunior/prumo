@@ -6,6 +6,11 @@ import { formatarMesAno, somarMeses } from '../meses.js';
 
 const mesDeHoje = () => hojeISO().slice(0, 7);
 
+const rotulos = {
+  entrada: { paga: 'Recebido', parcial: 'Parcial', atrasada: 'Atrasado', 'em aberto': 'Em aberto' },
+  saida: { paga: 'Pago', atrasada: 'Atrasado', 'em aberto': 'Em aberto' },
+};
+
 const titulo = (l) => (l.tipo === 'entrada' ? l.projeto : l.descricao);
 
 function detalhe(l) {
@@ -100,6 +105,7 @@ export default function FluxoCaixa() {
                   <th>Data</th>
                   <th>Previsto</th>
                   <th>Realizado</th>
+                  <th>Situação</th>
                 </tr>
               </thead>
               <tbody>
@@ -118,6 +124,11 @@ export default function FluxoCaixa() {
                     <td>{dataBR(l.data)}</td>
                     <td>{moeda(l.valor)}</td>
                     <td>{moeda(l.realizado)}</td>
+                    <td>
+                      <span className={'chip situacao ' + l.situacao.replace(' ', '-')}>
+                        {rotulos[l.tipo][l.situacao]}
+                      </span>
+                    </td>
                   </tr>
                 ))}
               </tbody>
