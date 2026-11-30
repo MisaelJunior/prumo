@@ -1,5 +1,19 @@
 import { describe, it, expect } from 'vitest';
-import { mesValido } from '../fluxoCaixa.js';
+import { mesValido, calcularFluxoMensal } from '../fluxoCaixa.js';
+
+const hoje = '2026-11-18';
+
+// as linhas chegam do banco com o valor em texto, como '350.90'
+const parcela = (extra) => ({
+    id: 1,
+    descricao: 'Parcela 1 de 3',
+    valor: '1000.00',
+    valor_pago: '0.00',
+    vencimento: '2026-11-10',
+    projeto: 'Armário de cozinha',
+    cliente: 'Maria',
+    ...extra,
+});
 
 describe('mesValido', () => {
     it('aceita um mês no formato AAAA-MM', () => {
@@ -26,5 +40,17 @@ describe('mesValido', () => {
         expect(mesValido(null)).toBe(false);
         expect(mesValido(202611)).toBe(false);
         expect(mesValido(['2026-11'])).toBe(false);
+    });
+});
+
+describe('calcularFluxoMensal', () => {
+    it('soma as entradas previstas e realizadas do mês', () => {
+        const parcelas = [
+            parcela({ id: 1, valor: '1000.00', valor_pago: '400.00' }),
+            parcela({ id: 2, valor: '500.00', valor_pago: '500.00' }),
+        ];
+        const r = calcularFluxoMensal('2026-11', parcelas, [], hoje);
+
+        expect(r.entradas).toEqual({ previsto: 1500, realizado: 900 });
     });
 });
