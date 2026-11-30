@@ -105,6 +105,15 @@ describe('calcularFluxoMensal', () => {
 
         expect(r.saldo.previsto).toBe(-200);
     });
+    it('o mês de dezembro não puxa os lançamentos de janeiro', () => {
+        const parcelas = [
+            parcela({ id: 1, valor: '100.00', vencimento: '2026-12-31' }),
+            parcela({ id: 2, valor: '900.00', vencimento: '2027-01-01' }),
+        ];
+        const r = calcularFluxoMensal('2026-12', parcelas, [], hoje);
+
+        expect(r.entradas.previsto).toBe(100);
+    });
     it('não erra a conta com centavos', () => {
         const r = calcularFluxoMensal(
             '2026-11',
