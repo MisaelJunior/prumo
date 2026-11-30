@@ -67,6 +67,12 @@ export default function FluxoCaixa() {
           >
             Mês atual
           </button>
+          <button
+            className="botao"
+//            onClick={() => exportarRelatorio}
+          >
+            Exportar ralatório mensal
+          </button>
         </div>
       </div>
 
@@ -108,6 +114,7 @@ export default function FluxoCaixa() {
               <thead>
                 <tr>
                   <th>Lançamento</th>
+                  <th>Projeto</th>
                   <th>Tipo</th>
                   <th>Data</th>
                   <th>Previsto</th>
@@ -120,7 +127,8 @@ export default function FluxoCaixa() {
                   <tr key={`${l.tipo}-${l.id}`}>
                     <td>
                       <strong>{titulo(l)}</strong>
-                      <br />
+                    </td>
+                    <td>
                       <span className="sub">{detalhe(l)}</span>
                     </td>
                     <td>
