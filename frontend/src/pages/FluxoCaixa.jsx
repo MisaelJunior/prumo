@@ -131,6 +131,9 @@ export default function FluxoCaixa() {
                     </td>
                   </tr>
                 ))}
+                {dados.lancamentos.length === 0 && (
+                  <tr><td colSpan="6" className="vazio">Nenhum lançamento neste mês.</td></tr>
+                )}
               </tbody>
             </table>
           </div>
