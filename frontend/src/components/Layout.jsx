@@ -6,8 +6,6 @@ const abas = [
   { rota: "/projetos", emoji: "📁", nome: "Projetos" },
   { rota: "/receber", emoji: "💰", nome: "A receber" },
   { rota: "/pagar", emoji: "🧾", nome: "A pagar" },
-  { rota: "/caixa", emoji: "📊", nome: "Fluxo de caixa" },
-  { rota: "/relatorios", emoji: "📄", nome: "Relatórios" },
 ];
 
 const hoje = new Date().toLocaleDateString("pt-BR", {
