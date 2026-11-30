@@ -27,5 +27,9 @@ export function calcularFluxoMensal(mes, parcelas, despesas) {
     mes,
     entradas: { previsto: emReais(entradasPrevisto), realizado: emReais(entradasRealizado) },
     saidas: { previsto: emReais(saidasPrevisto), realizado: emReais(saidasRealizado) },
+    saldo: {
+      previsto: emReais(entradasPrevisto - saidasPrevisto),
+      realizado: emReais(entradasRealizado - saidasRealizado),
+    },
   };
 }
