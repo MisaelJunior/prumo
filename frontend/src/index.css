@@ -391,3 +391,13 @@ h2 {
   text-align: center;
   font-size: 15px;
 }
+.cartao-numero .negativo {
+  color: var(--erro);
+}
+.chip.entrada {
+  background: #e8f1ea;
+  color: #4f7a5c;
+}
+.chip.saida {
+  background: var(--bege);
+}
