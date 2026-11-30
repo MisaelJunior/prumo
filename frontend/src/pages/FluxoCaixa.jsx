@@ -88,8 +88,15 @@ export default function FluxoCaixa() {
             </div>
             <div className="cartao-numero">
               <small>Saldo previsto</small>
-              <strong>{moeda(dados.saldo.previsto)}</strong>
-              <span>Realizado: {moeda(dados.saldo.realizado)}</span>
+              <strong className={dados.saldo.previsto < 0 ? 'negativo' : ''}>
+                {moeda(dados.saldo.previsto)}
+              </strong>
+              <span className={dados.saldo.realizado < 0 ? 'negativo' : ''}>
+                Realizado: {moeda(dados.saldo.realizado)}
+              </span>
+              {dados.saldo.previsto < 0 && (
+                <span className="negativo">Mês apertado: as saídas superam as entradas.</span>
+              )}
             </div>
           </div>
 
