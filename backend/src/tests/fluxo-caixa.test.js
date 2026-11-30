@@ -26,6 +26,14 @@ const despesa = (extra) => ({
     ...extra,
 });
 
+const zerado = {
+    mes: '2026-11',
+    entradas: { previsto: 0, realizado: 0 },
+    saidas: { previsto: 0, realizado: 0 },
+    saldo: { previsto: 0, realizado: 0 },
+    lancamentos: [],
+};
+
 describe('mesValido', () => {
     it('aceita um mês no formato AAAA-MM', () => {
         expect(mesValido('2026-11')).toBe(true);
@@ -105,6 +113,27 @@ describe('calcularFluxoMensal', () => {
 
         expect(r.saldo.previsto).toBe(-200);
     });
+    it('só conta o que vence no mês escolhido', () => {
+        const parcelas = [
+            parcela({ id: 1, valor: '100.00', vencimento: '2026-10-31' }),
+            parcela({ id: 2, valor: '200.00', vencimento: '2026-11-01' }),
+            parcela({ id: 3, valor: '300.00', vencimento: '2026-11-30' }),
+            parcela({ id: 4, valor: '400.00', vencimento: '2026-12-01' }),
+        ];
+        const despesas = [
+            despesa({ id: 1, valor: '10.00', data: '2026-10-31' }),
+            despesa({ id: 2, valor: '20.00', data: '2026-11-01' }),
+            despesa({ id: 3, valor: '30.00', data: '2026-11-30' }),
+            despesa({ id: 4, valor: '40.00', data: '2026-12-01' }),
+        ];
+        const r = calcularFluxoMensal('2026-11', parcelas, despesas, hoje);
+
+        expect(r.entradas.previsto).toBe(500);
+        expect(r.saidas.previsto).toBe(50);
+        expect(r.lancamentos.map((l) => `${l.tipo}${l.id}`).sort()).toEqual([
+            'entrada2', 'entrada3', 'saida2', 'saida3',
+        ]);
+    });
     it('o mês de dezembro não puxa os lançamentos de janeiro', () => {
         const parcelas = [
             parcela({ id: 1, valor: '100.00', vencimento: '2026-12-31' }),
@@ -113,6 +142,19 @@ describe('calcularFluxoMensal', () => {
         const r = calcularFluxoMensal('2026-12', parcelas, [], hoje);
 
         expect(r.entradas.previsto).toBe(100);
+    });
+    it('mês sem lançamentos mostra tudo zerado', () => {
+        expect(calcularFluxoMensal('2026-11', [], [], hoje)).toEqual(zerado);
+    });
+    it('mês sem lançamentos continua zerado mesmo com lançamentos em outros meses', () => {
+        const r = calcularFluxoMensal(
+            '2026-11',
+            [parcela({ vencimento: '2026-10-10' })],
+            [despesa({ data: '2026-12-05' })],
+            hoje
+        );
+
+        expect(r).toEqual(zerado);
     });
     it('não erra a conta com centavos', () => {
         const r = calcularFluxoMensal(
@@ -124,5 +166,27 @@ describe('calcularFluxoMensal', () => {
 
         expect(r.entradas.previsto).toBe(0.3);
         expect(r.saldo.previsto).toBe(0.2);
+    });
+    it('os totais batem com os lançamentos listados do mês', () => {
+        const parcelas = [
+            parcela({ id: 1, valor: '1000.10', valor_pago: '400.05' }),
+            parcela({ id: 2, valor: '500.20', valor_pago: '500.20' }),
+            parcela({ id: 3, valor: '0.30', valor_pago: '0.00', vencimento: '2026-11-25' }),
+        ];
+        const despesas = [
+            despesa({ id: 1, valor: '800.10', paga: true }),
+            despesa({ id: 2, valor: '200.20', paga: false, data: '2026-11-20' }),
+        ];
+        const r = calcularFluxoMensal('2026-11', parcelas, despesas, hoje);
+
+        const somar = (tipo, campo) =>
+            r.lancamentos
+                .filter((l) => l.tipo === tipo)
+                .reduce((soma, l) => soma + Math.round(l[campo] * 100), 0) / 100;
+
+        expect(r.entradas.previsto).toBe(somar('entrada', 'valor'));
+        expect(r.entradas.realizado).toBe(somar('entrada', 'realizado'));
+        expect(r.saidas.previsto).toBe(somar('saida', 'valor'));
+        expect(r.saidas.realizado).toBe(somar('saida', 'realizado'));
     });
 });
