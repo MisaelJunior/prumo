@@ -46,6 +46,13 @@ export default function FluxoCaixa() {
           >
             →
           </button>
+          <button
+            className="botao-claro botao-pequeno"
+            disabled={mes === mesAtual}
+            onClick={() => setMes(mesAtual)}
+          >
+            Mês atual
+          </button>
         </div>
       </div>
 
