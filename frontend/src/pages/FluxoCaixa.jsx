@@ -1,10 +1,17 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
-import { moeda } from '../format.js';
-import { hojeISO } from '../despesas.js';
+import { moeda, dataBR } from '../format.js';
+import { hojeISO, nomeCategoria } from '../despesas.js';
 import { formatarMesAno, somarMeses } from '../meses.js';
 
 const mesDeHoje = () => hojeISO().slice(0, 7);
+
+const titulo = (l) => (l.tipo === 'entrada' ? l.projeto : l.descricao);
+
+function detalhe(l) {
+  if (l.tipo === 'entrada') return `${l.cliente} · ${l.descricao}`;
+  return l.projeto ? `${nomeCategoria(l.categoria)} · ${l.projeto}` : 'Despesa do negócio';
+}
 
 export default function FluxoCaixa() {
   const [mesAtual] = useState(mesDeHoje);
@@ -79,6 +86,42 @@ export default function FluxoCaixa() {
               <strong>{moeda(dados.saldo.previsto)}</strong>
               <span>Realizado: {moeda(dados.saldo.realizado)}</span>
             </div>
+          </div>
+
+          <div className="cartao">
+            <div className="titulo-cartao">
+              <h3>Lançamentos do mês</h3>
+            </div>
+            <table className="tabela">
+              <thead>
+                <tr>
+                  <th>Lançamento</th>
+                  <th>Tipo</th>
+                  <th>Data</th>
+                  <th>Previsto</th>
+                  <th>Realizado</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dados.lancamentos.map((l) => (
+                  <tr key={`${l.tipo}-${l.id}`}>
+                    <td>
+                      <strong>{titulo(l)}</strong>
+                      <br />
+                      <span className="sub">{detalhe(l)}</span>
+                    </td>
+                    <td>
+                      <span className={`chip situacao ${l.tipo}`}>
+                        {l.tipo === 'entrada' ? 'Entrada' : 'Saída'}
+                      </span>
+                    </td>
+                    <td>{dataBR(l.data)}</td>
+                    <td>{moeda(l.valor)}</td>
+                    <td>{moeda(l.realizado)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </>
       )}
