@@ -23,9 +23,9 @@ Pequenos negócios que vendem sob encomenda costumam controlar o dinheiro em cad
 - [x] Parcelas atrasadas
 - [x] Despesas de projeto e despesas fixas
 - [x] Lucro por projeto
-- [ ] Painel com total a receber, total a pagar e saldo previsto
+- [x] Painel com total a receber, total a pagar e saldo previsto
 - [x] Fluxo de caixa mensal
-- [ ] Exportação do resultado do mês em PDF
+- [x] Exportação do resultado do mês em PDF
 - [ ] Notificações por e-mail
 
 ## Tecnologias
