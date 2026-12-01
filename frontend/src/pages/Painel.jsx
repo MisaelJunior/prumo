@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { moeda } from "../format.js";
+import FluxoCaixa from "./FluxoCaixa.jsx";
 
 // US09: painel com total a receber, total a pagar e saldo previsto
 const plural = (n, singular, varios) => `${n} ${n === 1 ? singular : varios}`;
@@ -65,6 +66,7 @@ export default function Painel() {
           </div>
         </div>
       )}
+      <FluxoCaixa/>
     </>
   );
 }
